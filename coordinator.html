@@ -291,6 +291,8 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
 .acct-item:hover, .acct-item:focus-visible { background: var(--cream); outline: none; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/signin.js"></script>
 </head>
 <body>
 
@@ -598,7 +600,7 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
           <div>
             <h1 class="page-title">Upcoming Events</h1>
-            <p class="page-sub">Events your movement is hosting. The next two appear on the public Hub map when someone opens your movement. Statewide events are added by staff.</p>
+            <p class="page-sub">Events your movement is hosting, plus statewide events added by staff. Open an event's sign-in sheet to collect names at the door or by QR code, and download the attendee list afterward. The next two of your own events appear on the public Hub map.</p>
           </div>
           <button class="btn btn-primary" onclick="openLocalEvent()">+ Add Event</button>
         </div>
@@ -637,6 +639,7 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
           <div class="form-group">
             <label class="form-label">Attendance</label>
             <input class="form-input" id="report-attendance" type="number" placeholder="Number of attendees" min="0">
+            <div id="report-signin-hint" style="display:none;margin-top:0.4rem;font-size:0.82rem;color:var(--muted);line-height:1.6;"></div>
           </div>
           <div class="form-group">
             <label class="form-label">Description</label>
@@ -1399,18 +1402,42 @@ function updateReportReminder(reports) {
 let _levt = [], _levtEdit = null;
 function levtSafeUrl(u) { try { const x = new URL(String(u || '').trim()); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch (e) { return ''; } }
 async function loadLocalEvents() {
-  const rows = await dbGet('lm_events', { movement_id: `eq.${profile.movement_id}`, select: '*', order: 'event_date.asc' }, session.access_token);
+  let rows;
+  try { rows = await SignIn.quiet('lm_events', { or: `(movement_id.eq.${profile.movement_id},movement_id.is.null)`, select: '*', order: 'event_date.asc' }); }
+  catch (e) { rows = await dbGet('lm_events', { movement_id: `eq.${profile.movement_id}`, select: '*', order: 'event_date.asc' }, session.access_token); }
   _levt = rows;
   const today = new Date(); const t = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
   const up = rows.filter(e => String(e.event_date).slice(0, 10) >= t), past = rows.filter(e => String(e.event_date).slice(0, 10) < t).reverse().slice(0, 10);
-  const card = e => `<div class="card" style="margin-bottom:0.65rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
-    <div style="flex:1;min-width:200px;"><div class="card-title">${escHtml(e.title)}</div>
+  const card = e => { const own = String(e.movement_id) === String(profile.movement_id);
+    return `<div class="card" style="margin-bottom:0.65rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+    <div style="flex:1;min-width:200px;"><div class="card-title">${escHtml(e.title)}${own ? '' : ' <span class="badge" style="background:#eef1f6;color:#44506a;margin-left:0.4rem;">Statewide</span>'}${own && e.signin_open === true ? ' <span class="badge" style="background:#e3f0fb;color:#1a5a99;margin-left:0.4rem;">Sign-in sheet open</span>' : ''}</div>
       <div class="card-meta">${fmtDate(e.event_date)} &middot; ${escHtml(e.event_type || '')}${e.location ? ' &middot; ' + escHtml(e.location) : ''}</div>
       ${e.description ? `<p style="font-size:0.82rem;color:var(--muted);margin-top:0.35rem;">${escHtml(e.description)}</p>` : ''}</div>
-    <div style="display:flex;gap:0.5rem;"><button class="btn btn-sm btn-outline" onclick="openLocalEvent('${e.id}')">Edit</button><button class="btn btn-sm btn-danger" onclick="deleteLocalEvent('${e.id}')">Delete</button></div></div>`;
-  document.getElementById('levt-list').innerHTML = up.length ? up.map((e, i) => (i < 2 ? '' : '') + card(e)).join('') + (up.length > 2 ? '<p style="font-size:0.78rem;color:var(--muted);">Only the next two events appear on the public map.</p>' : '') : '<div class="empty-state"><div class="empty-state-text">No upcoming events yet. Add one so people can see what is next in your movement.</div></div>';
+    ${own ? `<div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" onclick="openLocalSignIn('${e.id}')">Sign-in sheet</button><button class="btn btn-sm btn-outline" onclick="openLocalEvent('${e.id}')">Edit</button><button class="btn btn-sm btn-danger" onclick="deleteLocalEvent('${e.id}')">Delete</button></div>` : '<div style="font-size:0.78rem;color:var(--muted);align-self:center;">Added by staff</div>'}</div>`; };
+  const ownUp = up.filter(e => String(e.movement_id) === String(profile.movement_id));
+  document.getElementById('levt-list').innerHTML = up.length ? up.map(card).join('') + (ownUp.length > 2 ? '<p style="font-size:0.78rem;color:var(--muted);">Only the next two of your own events appear on the public map.</p>' : '') : '<div class="empty-state"><div class="empty-state-text">No upcoming events yet. Add one so people can see what is next in your movement.</div></div>';
   document.getElementById('levt-past').innerHTML = past.length ? past.map(card).join('') : '<p style="font-size:0.84rem;color:var(--muted);">None yet.</p>';
 }
+function openLocalSignIn(id) {
+  const e = (_levt || []).find(x => String(x.id) === String(id)); if (!e) return;
+  SignIn.open(e, { onChange: () => loadLocalEvents() });
+}
+async function rpSigninHint() {
+  const box = document.getElementById('report-signin-hint'); if (!box) return; box.style.display = 'none'; box.innerHTML = '';
+  const d = document.getElementById('report-date').value; if (!d) return;
+  try {
+    const evs = await SignIn.quiet('lm_events', { movement_id: `eq.${profile.movement_id}`, event_date: `eq.${d}`, select: 'id,title' });
+    if (!evs.length) return;
+    const att = await SignIn.quiet('lm_event_attendance', { event_id: `in.(${evs.map(e => e.id).join(',')})`, select: 'event_id' });
+    const n = {}; att.forEach(a => { n[a.event_id] = (n[a.event_id] || 0) + 1; });
+    const list = evs.filter(e => n[e.id]); if (!list.length) return;
+    box.innerHTML = list.map(e => `The sign-in sheet for <strong>${escHtml(e.title)}</strong> has ${n[e.id]} ${n[e.id] === 1 ? 'person' : 'people'}. <button type="button" class="btn btn-sm btn-outline" onclick="useSigninCount(${n[e.id]})">Use ${n[e.id]}</button>`).join('<br>');
+    box.style.display = 'block';
+  } catch (e) { /* hint only; ignore */ }
+}
+function useSigninCount(n) { document.getElementById('report-attendance').value = n; }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'report-date') rpSigninHint(); });
+
 function openLocalEvent(id) {
   _levtEdit = id || null;
   const e = id ? _levt.find(x => String(x.id) === String(id)) : null;

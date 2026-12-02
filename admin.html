@@ -301,6 +301,8 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/signin.js"></script>
 </head>
 <body>
 
@@ -683,6 +685,7 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
           <div class="form-group">
             <label class="form-label">Attendance</label>
             <input class="form-input" id="ar-attendance" type="number" placeholder="Number of attendees" min="0">
+            <div id="ar-signin-hint" style="display:none;margin-top:0.4rem;font-size:0.82rem;color:var(--muted);line-height:1.6;"></div>
           </div>
           <div class="form-group">
             <label class="form-label">Description</label>
@@ -848,8 +851,13 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
       <!-- EVENTS -->
       <div id="section-events" style="display:none">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
-          <div><h1 class="page-title">Statewide Events</h1><p class="page-sub">Upcoming events published to the public hub.</p></div>
+          <div><h1 class="page-title">Events</h1><p class="page-sub">Events across every county, plus statewide events. Edit any event, open its sign-in sheet, or download who attended.</p></div>
           <button class="btn btn-primary" onclick="openModal('modal-event')">+ Add Event</button>
+        </div>
+        <div class="card" style="display:flex;gap:0.9rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;">
+          <label style="font-size:0.85rem;font-weight:600;">County <select class="form-select" id="evf-county" onchange="renderEventsList()" style="width:auto;display:inline-block;margin-left:0.3rem;"></select></label>
+          <label style="font-size:0.85rem;font-weight:600;">Show <select class="form-select" id="evf-when" onchange="renderEventsList()" style="width:auto;display:inline-block;margin-left:0.3rem;"><option value="upcoming">Upcoming</option><option value="past">Past</option><option value="all">All</option></select></label>
+          <span id="evf-count" style="font-size:0.82rem;color:var(--muted);"></span>
         </div>
         <div id="events-list"><div class="empty-state"><div class="empty-state-text">Loading...</div></div></div>
       </div>
@@ -2438,20 +2446,52 @@ function fillEvMovements() {
   sel.innerHTML = '<option value="">Statewide (no specific movement)</option>' + (typeof movements !== 'undefined' ? movements : []).slice().sort(function (a, b) { return String(a.county_name || a.city).localeCompare(String(b.county_name || b.city)); }).map(function (m) { return '<option value="' + m.id + '">' + escHtml(m.county_name || m.city) + '</option>'; }).join('');
   sel.value = cur;
 }
+async function arSigninHint() {
+  const box = document.getElementById('ar-signin-hint'); if (!box) return; box.style.display = 'none'; box.innerHTML = '';
+  const d = document.getElementById('ar-date').value, m = document.getElementById('ar-movement').value; if (!d || !m) return;
+  try {
+    const evs = await SignIn.quiet('lm_events', { movement_id: `eq.${m}`, event_date: `eq.${d}`, select: 'id,title' });
+    if (!evs.length) return;
+    const att = await SignIn.quiet('lm_event_attendance', { event_id: `in.(${evs.map(e => e.id).join(',')})`, select: 'event_id' });
+    const n = {}; att.forEach(a => { n[a.event_id] = (n[a.event_id] || 0) + 1; });
+    const list = evs.filter(e => n[e.id]); if (!list.length) return;
+    box.innerHTML = list.map(e => `The sign-in sheet for <strong>${escHtml(e.title)}</strong> has ${n[e.id]} ${n[e.id] === 1 ? 'person' : 'people'}. <button type="button" class="btn btn-sm btn-outline" onclick="arUseSigninCount(${n[e.id]})">Use ${n[e.id]}</button>`).join('<br>');
+    box.style.display = 'block';
+  } catch (e) { /* hint only; ignore */ }
+}
+function arUseSigninCount(n) { document.getElementById('ar-attendance').value = n; }
+document.addEventListener('change', e => { if (e.target && (e.target.id === 'ar-date' || e.target.id === 'ar-movement')) arSigninHint(); });
+
+function fillEvFilter() {
+  const sel = document.getElementById('evf-county'), cur = sel.value;
+  sel.innerHTML = '<option value="">All counties</option><option value="__state">Statewide only</option>' + (typeof movements !== 'undefined' ? movements : []).slice().sort((a, b) => String(a.county_name || a.city).localeCompare(String(b.county_name || b.city))).map(m => '<option value="' + m.id + '">' + escHtml(m.county_name || m.city) + '</option>').join('');
+  sel.value = cur;
+}
+function evToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 async function loadEvents() {
-  fillEvMovements();
+  fillEvMovements(); fillEvFilter();
   const items = await dbGet('lm_events', { select:'*', order:'event_date.asc' }, session.access_token);
   const rs = await quietGet('lm_event_rsvps?select=event_id,guests', session.access_token);
   _rsvpReady = rs.ok;
   _rsvpTotals = {};
   rs.rows.forEach(r => { const k = String(r.event_id); _rsvpTotals[k] = _rsvpTotals[k] || { people: 0, signups: 0 }; _rsvpTotals[k].people += r.guests || 0; _rsvpTotals[k].signups += 1; });
   _events = items; _edRows.event = items;
+  renderEventsList();
+}
+function renderEventsList() {
   const el = document.getElementById('events-list');
-  if (!items.length) { el.innerHTML='<div class="empty-state"><div class="empty-state-icon">&#128197;</div><div class="empty-state-text">No events yet.</div></div>'; return; }
+  const county = document.getElementById('evf-county').value, when = document.getElementById('evf-when').value, t = evToday();
+  let items = _events.filter(e => county === '' ? true : county === '__state' ? !e.movement_id : String(e.movement_id) === county);
+  const total = items.length;
+  items = items.filter(e => when === 'all' ? true : when === 'upcoming' ? String(e.event_date).slice(0, 10) >= t : String(e.event_date).slice(0, 10) < t);
+  if (when === 'past') items = items.slice().reverse();
+  document.getElementById('evf-count').textContent = items.length + (items.length === 1 ? ' event' : ' events') + (items.length !== total ? ' of ' + total : '');
+  if (!items.length) { el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#128197;</div><div class="empty-state-text">' + (_events.length ? 'No ' + (when === 'all' ? '' : when + ' ') + 'events match these filters.' : 'No events yet.') + '</div></div>'; return; }
   el.innerHTML = items.map(e=>{
-    const t = _rsvpTotals[String(e.id)] || { people: 0, signups: 0 };
+    const rt = _rsvpTotals[String(e.id)] || { people: 0, signups: 0 };
     const on = e.rsvp_enabled === true;
-    const badge = on ? `<span class="badge" style="background:#e3f3ea;color:#1f6b46;margin-left:0.4rem;">Sign-ups on: ${t.people}${e.rsvp_limit ? ' of ' + e.rsvp_limit : ''}</span>` : (t.signups ? `<span class="badge" style="margin-left:0.4rem;">Sign-ups closed: ${t.people}</span>` : '');
+    const badge = (on ? `<span class="badge" style="background:#e3f3ea;color:#1f6b46;margin-left:0.4rem;">Sign-ups on: ${rt.people}${e.rsvp_limit ? ' of ' + e.rsvp_limit : ''}</span>` : (rt.signups ? `<span class="badge" style="margin-left:0.4rem;">Sign-ups closed: ${rt.people}</span>` : ''))
+      + (e.signin_open === true ? '<span class="badge" style="background:#e3f0fb;color:#1a5a99;margin-left:0.4rem;">Sign-in sheet open</span>' : '');
     return `
     <div class="card" style="margin-bottom:0.65rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
       <div style="flex:1;">
@@ -2461,11 +2501,16 @@ async function loadEvents() {
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
         <button class="btn btn-sm btn-outline" onclick="editEntry('event','${e.id}')">Edit</button>
+        <button class="btn btn-sm btn-primary" onclick="openSignInSheet('${e.id}')">Sign-in sheet</button>
         <button class="btn btn-sm btn-outline" onclick="openEventSignups('${e.id}')">Sign-ups</button>
         <button class="btn btn-sm btn-danger" onclick="deleteEvent('${e.id}')">Delete</button>
       </div>
     </div>`;
   }).join('');
+}
+function openSignInSheet(id) {
+  const e = _events.find(x => String(x.id) === String(id)); if (!e) return;
+  SignIn.open(e, { onChange: () => renderEventsList() });
 }
 async function saveEvent() {
   const title=document.getElementById('ev-title').value.trim();
