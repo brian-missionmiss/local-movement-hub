@@ -105,6 +105,8 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 
 /* ── STAT CARDS ── */
+.vh-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+@media (max-width: 700px) { .vh-stats { grid-template-columns: 1fr 1fr; gap: 0.6rem; } }
 .stat-card { background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 1.1rem 1.35rem; }
 .stat-num { font-family: 'Merriweather', serif; font-size: 2rem; font-weight: 700; color: var(--navy); line-height: 1; }
 .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
@@ -303,6 +305,7 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="assets/qrcode.js"></script>
 <script src="assets/signin.js"></script>
+<script src="assets/vehicle.js"></script>
 </head>
 <body>
 
@@ -521,6 +524,12 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
           <a class="sidebar-link" href="#" onclick="showSection('events')">&#128197; Events</a>
           <a class="sidebar-link" href="#" onclick="showSection('documents')">&#128196; Documents</a>
           <a class="sidebar-link" href="#" onclick="showSection('assets')">&#127912; Assets</a>
+        </nav>
+      </div>
+      <div class="sidebar-section" style="margin-top:1rem;display:none;" id="sidebar-vehicle-group">
+        <div class="sidebar-label">Vehicle</div>
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="#" onclick="showSection('vehicle')">&#128663; Vehicle Log</a>
         </nav>
       </div>
       <div class="sidebar-section" style="margin-top:1rem;" id="sidebar-board-group">
@@ -776,6 +785,62 @@ body { font-family: 'Open Sans', sans-serif; color: var(--text); background: var
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Staff</th><th>Type</th><th>Title</th><th>Host</th><th>Audience</th><th>Downloads</th><th></th></tr></thead><tbody id="sa-table"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1.5rem;">Loading...</td></tr></tbody></table></div>
       </div>
 
+
+      <!-- VEHICLE LOG (super admins) -->
+      <div id="section-vehicle" style="display:none">
+        <div class="page-header">
+          <h1 class="page-title">Vehicle Log</h1>
+          <p class="page-sub">Mileage for the president's vehicle, to and from events and other Mission Mississippi business. Only super admins can see this page.</p>
+        </div>
+        <div class="form-error" id="vh-unavailable" style="display:none;"></div>
+        <div class="card" style="max-width:760px;margin-bottom:1.5rem;">
+          <div class="card-title" id="vh-form-title" style="margin-bottom:0.8rem;">Log a trip</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="vh-date">Date</label><input class="form-input" type="date" id="vh-date" onchange="Vehicle.odoChanged()"></div>
+            <div class="form-group"><label class="form-label" for="vh-event">Event (optional)</label><select class="form-select" id="vh-event" onchange="Vehicle.eventPicked()"></select></div>
+          </div>
+          <div class="form-group"><label class="form-label" for="vh-purpose">Event or purpose</label><input class="form-input" type="text" id="vh-purpose" maxlength="300" placeholder="For example: Prayer breakfast, partner meeting, speaking engagement"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="vh-from">From</label><input class="form-input" type="text" id="vh-from" list="vh-places" maxlength="200" autocomplete="off" onchange="Vehicle.lastTimeHint()"></div>
+            <div class="form-group"><label class="form-label" for="vh-to">To</label><input class="form-input" type="text" id="vh-to" list="vh-places" maxlength="200" autocomplete="off" onchange="Vehicle.lastTimeHint()"></div>
+          </div>
+          <datalist id="vh-places"></datalist>
+          <div class="form-hint" id="vh-hint" style="margin:-0.3rem 0 0.8rem;"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="vh-odo-start">Odometer start (optional)</label><input class="form-input" type="number" min="0" step="0.1" id="vh-odo-start" oninput="Vehicle.odoChanged()"></div>
+            <div class="form-group"><label class="form-label" for="vh-odo-end">Odometer end (optional)</label><input class="form-input" type="number" min="0" step="0.1" id="vh-odo-end" oninput="Vehicle.odoChanged()"></div>
+            <div class="form-group"><label class="form-label" for="vh-miles">Miles driven</label><input class="form-input" type="number" min="0" step="0.1" id="vh-miles"></div>
+          </div>
+          <div class="form-hint" id="vh-odo-note" style="margin:-0.3rem 0 0.8rem;color:var(--coral, #b3402a);"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="vh-use">Use</label><select class="form-select" id="vh-use"><option value="business">Business</option><option value="personal">Personal (incidental)</option></select></div>
+            <div class="form-group" style="display:flex;flex-direction:column;justify-content:flex-end;gap:0.4rem;">
+              <label style="display:flex;gap:0.5rem;font-size:0.88rem;cursor:pointer;"><input type="checkbox" id="vh-round"><span>Round trip (miles are for both ways)</span></label>
+              <label style="display:flex;gap:0.5rem;font-size:0.88rem;cursor:pointer;"><input type="checkbox" id="vh-outside"><span>Outside the duty station</span></label>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label" for="vh-notes">Notes (optional)</label><textarea class="form-textarea" id="vh-notes" maxlength="2000" style="min-height:60px;"></textarea></div>
+          <div class="form-error" id="vh-error"></div>
+          <div style="display:flex;gap:0.5rem;"><button class="btn btn-primary" id="vh-save" onclick="Vehicle.save()">Save trip</button><button class="btn btn-outline" id="vh-cancel" style="display:none;" onclick="Vehicle.reset()">Cancel edit</button></div>
+        </div>
+        <div style="display:flex;gap:0.65rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center;">
+          <select class="form-select" id="vh-f-year" style="width:auto;" onchange="Vehicle.render()"></select>
+          <select class="form-select" id="vh-f-month" style="width:auto;" onchange="Vehicle.render()"></select>
+          <select class="form-select" id="vh-f-use" style="width:auto;" onchange="Vehicle.render()"><option value="">Business and personal</option><option value="business">Business only</option><option value="personal">Personal only</option></select>
+          <span style="flex:1"></span>
+          <button class="btn btn-sm btn-outline" onclick="Vehicle.download('csv')">Download CSV</button>
+          <button class="btn btn-sm btn-outline" onclick="Vehicle.download('xlsx')">Download Excel</button>
+          <button class="btn btn-sm btn-outline" onclick="Vehicle.print()">Print</button>
+        </div>
+        <div class="vh-stats">
+          <div class="stat-card stat-accent"><div class="stat-num" id="vh-s-all">—</div><div class="stat-label">Total miles</div></div>
+          <div class="stat-card"><div class="stat-num" id="vh-s-biz">—</div><div class="stat-label">Business miles</div></div>
+          <div class="stat-card"><div class="stat-num" id="vh-s-per">—</div><div class="stat-label">Personal miles</div></div>
+          <div class="stat-card"><div class="stat-num" id="vh-s-pct">—</div><div class="stat-label">Business share</div></div>
+        </div>
+        <div class="form-hint" id="vh-latest-odo" style="margin-bottom:0.6rem;"></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Trip</th><th>Use</th><th style="text-align:right;">Miles</th><th>Odometer</th><th></th></tr></thead><tbody id="vh-table"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem;">Loading…</td></tr></tbody></table></div>
+      </div>
 
       <!-- STAFF ROSTER -->
       <div id="section-roster" style="display:none">
@@ -1716,6 +1781,7 @@ async function verifyAndLoad() {
   // Board portal: super admins and board members only. Board management: super admins only.
   document.getElementById('card-board').style.display = (mySuper || myIsBoard) ? '' : 'none';
   document.getElementById('sidebar-board-group').style.display = mySuper ? '' : 'none';
+  document.getElementById('sidebar-vehicle-group').style.display = mySuper ? '' : 'none';
   document.getElementById('sidebar-export-link').style.display = mySuper ? '' : 'none';
   document.getElementById('view-login').style.display = 'none';
   document.getElementById('select-email').textContent = userEmail;
@@ -1792,8 +1858,9 @@ async function loadMovementsData() {
 }
 
 function showSection(name) {
+  if (name === 'vehicle' && !mySuper) { toast('The vehicle log is available to super admins only.', 'error'); return; }
   if (name === 'board' && !mySuper) { toast('The Board portal content is managed by super admins.', 'error'); return; }
-  ['impact','statewide','staff','roster','evals','overview','movements','coordinators','submit-report','reports','stories','profiles','training','prayer','timeline','milestone-overview','announcements','events','documents','assets','board']
+  ['impact','statewide','vehicle','staff','roster','evals','overview','movements','coordinators','submit-report','reports','stories','profiles','training','prayer','timeline','milestone-overview','announcements','events','documents','assets','board']
     .forEach(s => { document.getElementById('section-'+s).style.display = s===name?'block':'none'; });
   document.querySelectorAll('.sidebar-link, .mobile-tabs a').forEach(l=>l.classList.remove('active'));
   document.querySelectorAll(`[onclick*="showSection('${name}')"]`).forEach(l=>l.classList.add('active'));
@@ -1806,7 +1873,7 @@ function showSection(name) {
     overview:loadOverview, movements:loadMovementsTable,
     coordinators:loadCoordinators, 'submit-report':loadSubmitReport, reports:loadAllReports,
     stories:loadStories, profiles:loadCommunityProfiles, training:loadAdminTraining, prayer:loadAdminPrayer, timeline:loadTimeline, 'milestone-overview':loadMilestoneOverview, announcements:loadAnnouncements,
-    events:loadEvents, documents:loadDocuments, assets:loadAssets, board:loadBoardAdmin, impact:loadImpact, staff:loadStaff, roster:loadRoster, evals:loadEvals, statewide:loadStatewideAdmin
+    events:loadEvents, documents:loadDocuments, assets:loadAssets, board:loadBoardAdmin, impact:loadImpact, staff:loadStaff, roster:loadRoster, evals:loadEvals, statewide:loadStatewideAdmin, vehicle:() => Vehicle.load()
   };
   if (loaders[name]) loaders[name]();
 }
@@ -4022,7 +4089,7 @@ const EXPORT_TABLES = [
   ['Event reports', 'lm_event_reports'], ['Milestones', 'lm_milestones'], ['Training records', 'lm_training_records'], ['Stories', 'lm_stories'],
   ['Prayer wall', 'lm_prayer_wall'], ['Announcements', 'lm_announcements'], ['Events', 'lm_events'], ['Event sign-ups', 'lm_event_rsvps'],
   ['Documents', 'lm_documents'], ['Assets', 'lm_assets'], ['Invitations', 'lm_invitations'], ['Board meetings', 'lm_board_meetings'],
-  ['Board documents', 'lm_board_documents'], ['Board action items', 'lm_board_actions'], ['Board roster', 'lm_board_roster'], ['Staff activity', 'lm_staff_activities'], ['Board events', 'lm_board_events'], ['Strategic plan', 'lm_strategic_goals'], ['Board motions', 'lm_board_motions'], ['Training evaluations', 'lm_training_evaluations'], ['Change log', 'lm_audit']
+  ['Board documents', 'lm_board_documents'], ['Board action items', 'lm_board_actions'], ['Board roster', 'lm_board_roster'], ['Staff activity', 'lm_staff_activities'], ['Vehicle log', 'lm_vehicle_trips'], ['Board events', 'lm_board_events'], ['Strategic plan', 'lm_strategic_goals'], ['Board motions', 'lm_board_motions'], ['Training evaluations', 'lm_training_evaluations'], ['Change log', 'lm_audit']
 ];
 async function fetchAllRows(table, token) {
   const rows = [];
