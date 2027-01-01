@@ -24,7 +24,7 @@
       <div class="modal-body">
         <div id="si-unavailable" style="display:none;margin-bottom:0.75rem;padding:0.6rem 0.8rem;border-radius:6px;background:#fdf3e3;font-size:0.85rem;line-height:1.55;"></div>
         <div id="si-meta" style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;"></div>
-        <div style="padding:0.75rem 0.9rem;border:1px solid var(--border,#e5e0d6);border-radius:8px;margin-bottom:0.9rem;">
+        <div style="padding:0.75rem 0.9rem;border:1px solid var(--border,#cdd7e2);border-radius:8px;margin-bottom:0.9rem;">
           <label style="display:flex;gap:0.5rem;align-items:flex-start;cursor:pointer;line-height:1.45;"><input type="checkbox" id="si-open" onchange="SignIn.setOpen(this.checked)" style="margin-top:0.2rem;"><span><strong>Sign-in is open</strong><br><span style="font-size:0.82rem;color:var(--muted);">When this is off, the link and QR code show a "not open" message. It also closes by itself two days after the event date.</span></span></label>
         </div>
         <div style="margin-bottom:0.9rem;">
@@ -39,7 +39,7 @@
         <div style="margin-bottom:0.9rem;">
           <button class="btn btn-sm btn-outline" id="si-qr-btn" onclick="SignIn.toggleQr()">Show QR code</button>
           <div id="si-qr-box" style="display:none;margin-top:0.7rem;">
-            <div id="si-qr" style="display:inline-block;padding:0.6rem;background:#fff;border:1px solid var(--border,#e5e0d6);border-radius:8px;"></div>
+            <div id="si-qr" style="display:inline-block;padding:0.6rem;background:#fff;border:1px solid var(--border,#cdd7e2);border-radius:8px;"></div>
             <div style="margin-top:0.5rem;"><button class="btn btn-sm btn-outline" onclick="SignIn.downloadQr()">Download QR image</button> <button class="btn btn-sm btn-outline" onclick="SignIn.printQr()">Print QR code</button></div>
           </div>
         </div>
@@ -121,7 +121,7 @@
   function qrSvg(q, px) {
     const n = q.getModuleCount(), quiet = 4, size = n + quiet * 2; let d = '';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR code to sign in"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#1A2A4A"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR code to sign in"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#002557"/></svg>`;
   }
   function toggleQr() {
     const box = el('si-qr-box'), btn = el('si-qr-btn');
@@ -134,7 +134,7 @@
     try {
       const q = matrix(), n = q.getModuleCount(), quiet = 4, scale = 12, size = (n + quiet * 2) * scale;
       const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.fillStyle = '#1A2A4A';
+      x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.fillStyle = '#002557';
       for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + quiet) * scale, (r + quiet) * scale, scale, scale);
       c.toBlob(b => save(b, 'signin-qr-' + slug(ev.title) + '.png'), 'image/png');
     } catch (e) { toast(e.message || 'Could not make the image.', 'error'); }
@@ -143,7 +143,7 @@
     try {
       const svg = qrSvg(matrix(), 420), w = window.open('', '_blank');
       if (!w) { toast('Allow pop-ups to print the QR code, or use Download QR image.', 'error'); return; }
-      w.document.write(`<!DOCTYPE html><html><head><title>Sign-in QR</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:40px;color:#1A2A4A}h1{font-size:30px;margin:0 0 6px}p{margin:4px 0;color:#444;font-size:18px}.big{font-size:26px;font-weight:700;margin:22px 0 16px}</style></head><body><h1>${escHtml(ev.title || 'Event')}</h1><p>${escHtml([fmtDate(ev.event_date), ev.location].filter(Boolean).join('  |  '))}</p><div class="big">Scan to sign in</div>${svg}<p style="margin-top:18px;font-size:14px;">Mission Mississippi</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
+      w.document.write(`<!DOCTYPE html><html><head><title>Sign-in QR</title><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Montserrat:wght@500;700&display=swap" rel="stylesheet"><style>body{font-family:Montserrat,Arial,sans-serif;text-align:center;padding:40px;color:#002557}h1{font-family:'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;line-height:1;font-size:44px;margin:0 0 6px}p{margin:4px 0;color:#444;font-size:18px}.big{font-size:26px;font-weight:700;margin:22px 0 16px}</style></head><body><h1>${escHtml(ev.title || 'Event')}</h1><p>${escHtml([fmtDate(ev.event_date), ev.location].filter(Boolean).join('  |  '))}</p><div class="big">Scan to sign in</div>${svg}<p style="margin-top:18px;font-size:14px;">Mission Mississippi</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
       w.document.close();
     } catch (e) { toast(e.message || 'Could not print.', 'error'); }
   }
