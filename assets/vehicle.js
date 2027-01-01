@@ -158,9 +158,9 @@
       const sub = [r.event_label, r.purpose].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' | ');
       return `<tr>
         <td style="white-space:nowrap;">${escHtml(fmtDate(r.trip_date))}</td>
-        <td><strong>${escHtml(r.from_place)}</strong> &rarr; <strong>${escHtml(r.to_place)}</strong>${r.round_trip ? ' <span style="font-size:0.72rem;color:var(--muted);">(round trip)</span>' : ''}
+        <td><strong>${escHtml(r.from_place)}</strong> &rarr; <strong>${escHtml(r.to_place)}</strong>${r.round_trip ? ' <span style="font-size:0.8rem;color:var(--muted);">(round trip)</span>' : ''}
           ${sub ? '<div style="font-size:0.8rem;color:var(--muted);">' + escHtml(sub) + '</div>' : ''}
-          ${r.outside_duty_station ? '<div style="font-size:0.72rem;color:var(--muted);">Outside the duty station</div>' : ''}</td>
+          ${r.outside_duty_station ? '<div style="font-size:0.8rem;color:var(--muted);">Outside the duty station</div>' : ''}</td>
         <td>${r.use_type === 'business' ? 'Business' : 'Personal'}</td>
         <td style="white-space:nowrap;text-align:right;">${fmtMi(r.miles)}</td>
         <td style="white-space:nowrap;font-size:0.8rem;color:var(--muted);">${r.odo_start !== null ? fmtMi(r.odo_start) + ' to ' + fmtMi(r.odo_end) : '—'}</td>
@@ -220,7 +220,7 @@
     const w = window.open('', '_blank');
     if (!w) { toast('Your browser blocked the print window. Allow pop-ups for this site and try again.', 'error'); return; }
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Mission Mississippi vehicle log, ${escHtml(period)}</title>
-      <style>body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:24px}h1{font-size:18px;margin:0 0 4px}p{margin:2px 0 10px}
+      <style>body{font-family:Montserrat,Arial,sans-serif;font-size:12px;color:#111;margin:24px}h1{font-size:18px;margin:0 0 4px}p{margin:2px 0 10px}
       table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eee}tfoot td{font-weight:bold}
       .sig{margin-top:28px}</style></head><body>
       <h1>Mission Mississippi: President's vehicle mileage log</h1><p>${escHtml(period)}. Business ${fmtMi(t.biz)} miles, personal ${fmtMi(t.per)} miles, total ${fmtMi(t.all)} miles${t.pct === null ? '' : ' (' + t.pct + '% business)'}.</p>
