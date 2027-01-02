@@ -21,8 +21,8 @@
 body { background: var(--white); }
 
 /* Main website menu and footer: change them on missionmississippi.org first, then here.
-   The site menu scrolls away; the Hub's own bar under it stays on screen. */
-.mmh{position:relative;z-index:110}
+   The Hub adds its own menu beside the logo and a Sign in button (the hub- rules). */
+:root{--nav-h:80px}
 .mmh{font-family:Montserrat,Arial,sans-serif;background:#002557;color:#fff;font-size:16px;line-height:1.5;text-align:left}
 .mmh.mmh *{box-sizing:border-box}.mmh.mmh p{margin:0;font-family:inherit;color:inherit!important}
 .mmh.mmh a{color:inherit;text-decoration:none;font-weight:inherit}.mmh.mmh a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -50,7 +50,7 @@ body { background: var(--white); }
 .mmh .mmh-nav details:last-child .mmh-d{left:auto;right:-20px;min-width:200px}
 .mmh.mmh .mmh-give{background:#F37B47;color:#001B40;font-weight:700;min-height:50px;padding:0 22px;border-radius:6px;display:flex;align-items:center;white-space:nowrap}
 .mmh .mmh-m{display:none}
-@media(max-width:940px){
+@media(max-width:1219px){
 .mmh .mmh-nav{display:none}
 .mmh .mmh-w{min-height:76px;padding:0 20px;gap:16px}
 .mmh .mmh-logo{margin-right:auto}.mmh .mmh-logo img{width:140px}
@@ -80,11 +80,24 @@ body { background: var(--white); }
 .mmf .mmf-l{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mmf .mmf-i{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#1F427A}.mmf .mmf-i:hover{background:#2E5A9E}.mmf .mmf-i svg{display:block}.mmf.mmf .mmf-t{margin-left:auto;padding:10px 0}
 @media(max-width:860px){.mmf .mmf-g{grid-template-columns:1fr 1fr;padding-top:44px}.mmf .mmf-a{grid-column:1/-1}}
 @media(max-width:700px){.mmf .mmf-w{padding-left:20px;padding-right:20px}.mmf .mmf-c a{padding:8px 0}}
-.nav{background:#0D3468;padding-left:max(28px,calc((100% - 1124px)/2));padding-right:max(28px,calc((100% - 1124px)/2))}
-.nav-title{border-left:0;padding-left:0}
-.nav .nav-btn-action{background:transparent;color:#fff;border:2px solid #fff}.nav .nav-btn-action:hover{background:rgba(255,255,255,.14)}
-@media(min-width:901px){.nav-links{display:flex}}
-@media(max-width:700px){.nav{padding-left:20px;padding-right:20px}.nav-title span{display:inline}}
+.mmh{position:sticky;top:0;z-index:110}
+.mmh .mmh-w{max-width:1320px;min-height:80px;gap:22px}.mmh .mmh-nav{gap:24px}
+.mmh .hub-d{padding-left:22px;border-left:2px solid #4A668C}
+.mmh .hub-d summary{gap:10px;font-weight:600}.mmh .hub-d summary::after,.mmh .hub-s summary::after{margin-left:2px}
+.mmh .hub-d b{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:900;font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.02em}
+.mmh .hub-s summary{gap:8px;font-weight:700;min-height:50px;padding:0 16px;border:2px solid #fff;border-radius:6px}.mmh .hub-s summary:hover{background:rgba(255,255,255,.14)}
+.mmh .hub-p{position:absolute;top:60px;left:0;z-index:10;min-width:230px;padding:10px 20px;display:flex;flex-direction:column;background:#fff;color:#002557;border-radius:6px;box-shadow:0 10px 30px rgba(0,20,50,.3)}
+.mmh .hub-s .hub-p{left:auto;right:0;min-width:200px}
+.mmh .hub-p a{display:block;padding:10px 0;font-weight:600}
+.mmh .hub-in{display:none;border-top:2px solid #002557;margin-top:8px;padding-top:12px}.mmh .hub-in p{font-weight:800}
+@media(max-width:1219px){.mmh .mmh-w{min-height:76px;gap:16px}.mmh .mmh-logo{margin-right:0}.mmh .hub-d{padding-left:16px;margin-right:auto}.mmh .hub-s summary{min-height:44px}}
+@media(max-width:1219px){:root{--nav-h:76px}}
+@media(max-width:760px){
+.mmh .hub-s{display:none}.mmh .hub-in{display:block}
+.mmh .mmh-w{gap:12px;padding:0 16px}.mmh .mmh-logo img{width:108px}.mmh .hub-d{padding-left:12px}.mmh .hub-d b{font-size:25px}.mmh .hub-d summary{gap:6px}
+.mmh .hub-d summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mmh.mmh .mmh-give{padding:0 12px;font-size:15px}.mmh .mmh-s{font-size:15px}.mmh .mmh-s::after{margin-left:7px}}
+@media(max-width:374px){.mmh .mmh-w{gap:8px;padding:0 12px}.mmh .mmh-logo img{width:84px}.mmh .hub-d{padding-left:8px}.mmh .hub-d b{font-size:22px}.mmh.mmh .mmh-give{padding:0 9px;font-size:14px}.mmh .mmh-s{font-size:14px}.mmh .hub-p{left:-60px}}
 
 .hero-photo { display: block; width: 100%; height: clamp(230px, 34vw, 560px); object-fit: cover; object-position: 50% 62%; }
 .intro { display: grid; grid-template-columns: 1.05fr 1fr; gap: 1.75rem 4rem; align-items: center; padding-top: 3rem; padding-bottom: 4.75rem; }
@@ -150,12 +163,11 @@ body { background: var(--white); }
 .footer-links { display: flex; flex-direction: column; gap: 0.45rem; align-items: flex-start; }
 .footer-links strong { font-weight: 800; }
 
-.signin-menu { display: none; position: absolute; right: 0; top: calc(100% + 8px); background: var(--white); border-radius: 6px; box-shadow: 0 12px 32px rgba(0,27,64,0.28); min-width: 220px; padding: 0.4rem; z-index: 200; }
 
 @media (max-width: 860px) {
   .intro, .band-head, .map-grid, .doc-grid, .doc-sub { grid-template-columns: 1fr; }
   .intro { padding-top: 2rem; padding-bottom: 3.25rem; }
-  .band { padding: 3.25rem 0 3.5rem; scroll-margin-top: 56px; }
+  .band { padding: 3.25rem 0 3.5rem; }
   .footer .container { grid-template-columns: 1fr 1fr; }
   .footer .container > :first-child { grid-column: 1 / -1; }
 }
@@ -174,42 +186,11 @@ body { background: var(--white); }
 
 <!-- SITE MENU: same as missionmississippi.org -->
 <header class="mmh" id="site-header"><div class="mmh-w"><a class="mmh-logo" href="https://www.missionmississippi.org/"><img src="assets/img/logo-white.png" width="172" height="55" alt="Mission Mississippi home"></a>
+<details class="hub-d" name="mmt"><summary class="mmh-k"><b>Hub</b><span>Local Movements</span></summary><div class="hub-p"><a href="#movements">Movement map</a><a href="#announcements">Announcements</a><a href="#events">Events</a><a href="#resources">Resources</a><a href="#start">Start a movement</a><div class="hub-in"><p>Sign in</p><a href="coordinator.html">Coordinators</a><a href="board.html">Board members</a><a href="admin.html">Staff</a></div></div></details>
 <nav class="mmh-nav" aria-label="Main"><details name="mmt"><summary class="mmh-k">What we do</summary><div class="mmh-g"><div class="mmh-r"><p>Prayer</p><a href="https://www.missionmississippi.org/prayer-breakfasts">Prayer breakfasts</a><a href="https://www.missionmississippi.org/prayer-breakfasts#legislative">Legislative Prayer Breakfast</a></div><div class="mmh-r"><p>Cultivation</p><a href="https://tabletalk.missionmississippi.org">Table Talk</a><a href="https://www.missionmississippi.org/our-work#cultivation">Living Reconciled Celebration</a></div><div class="mmh-r"><p>Coaching</p><a href="https://www.missionmississippi.org/our-work#coaching">Training</a><a href="https://www.buzzsprout.com/1618753">Living Reconciled Podcast</a></div><div class="mmh-r"><p>Community</p><a href="https://www.missionmississippi.org/our-work#community">One Community Conversations</a><a href="https://www.missionmississippi.org/our-work#community">4 the City service days</a></div><div class="mmh-all"><a href="https://www.missionmississippi.org/local-movements">Local movements</a><a href="/">Movement Hub</a><a href="https://www.missionmississippi.org/our-work">All our work</a></div></div></details><details name="mmt"><summary class="mmh-k">Get involved</summary><div class="mmh-d"><a href="https://www.missionmississippi.org/local-movements#start">Start a movement</a><a href="https://www.missionmississippi.org/prayer-breakfasts#host">Host a prayer breakfast</a><a href="https://tabletalk.missionmississippi.org">Start a table</a><a href="https://www.missionmississippi.org/volunteer">Volunteer</a><a href="https://www.missionmississippi.org/our-partners">Become a partner</a></div></details><details name="mmt"><summary class="mmh-k">Stories</summary><div class="mmh-d"><a href="https://www.missionmississippi.org/our-stories">Our stories</a><a href="https://www.missionmississippi.org/blog">Blog</a><a href="https://www.buzzsprout.com/1618753">Podcast</a><a href="https://www.youtube.com/user/MissionMississippi">Videos</a><a href="https://irp.cdn-website.com/9afd6b34/files/uploaded/FINAL+2026+Impact+Report+-+A5+Landscape.pdf">Impact report</a></div></details><details name="mmt"><summary class="mmh-k">About</summary><div class="mmh-d"><a href="https://www.missionmississippi.org/our-identity">Who we are</a><a href="https://www.missionmississippi.org/our-history">Our history</a><a href="https://www.missionmississippi.org/our-future">Our future</a><a href="https://www.missionmississippi.org/our-team">Our team</a><a href="https://www.missionmississippi.org/our-board">Our board</a><a href="https://www.missionmississippi.org/contact-us">Contact</a></div></details></nav>
+<details class="hub-s" name="mmt"><summary class="mmh-k">Sign in</summary><div class="hub-p"><a href="coordinator.html">Coordinators</a><a href="board.html">Board members</a><a href="admin.html">Staff</a></div></details>
 <a class="mmh-give" href="https://www.missionmississippi.org/donate">Donate</a>
 <details class="mmh-m"><summary class="mmh-s">Menu</summary><nav class="mmh-p" aria-label="Main"><details name="mms"><summary class="mmh-k">What we do</summary><div class="mmh-g"><div class="mmh-r"><p>Prayer</p><a href="https://www.missionmississippi.org/prayer-breakfasts">Prayer breakfasts</a><a href="https://www.missionmississippi.org/prayer-breakfasts#legislative">Legislative Prayer Breakfast</a></div><div class="mmh-r"><p>Cultivation</p><a href="https://tabletalk.missionmississippi.org">Table Talk</a><a href="https://www.missionmississippi.org/our-work#cultivation">Living Reconciled Celebration</a></div><div class="mmh-r"><p>Coaching</p><a href="https://www.missionmississippi.org/our-work#coaching">Training</a><a href="https://www.buzzsprout.com/1618753">Living Reconciled Podcast</a></div><div class="mmh-r"><p>Community</p><a href="https://www.missionmississippi.org/our-work#community">One Community Conversations</a><a href="https://www.missionmississippi.org/our-work#community">4 the City service days</a></div><div class="mmh-all"><a href="https://www.missionmississippi.org/local-movements">Local movements</a><a href="/">Movement Hub</a><a href="https://www.missionmississippi.org/our-work">All our work</a></div></div></details><details name="mms"><summary class="mmh-k">Get involved</summary><div class="mmh-d"><a href="https://www.missionmississippi.org/local-movements#start">Start a movement</a><a href="https://www.missionmississippi.org/prayer-breakfasts#host">Host a prayer breakfast</a><a href="https://tabletalk.missionmississippi.org">Start a table</a><a href="https://www.missionmississippi.org/volunteer">Volunteer</a><a href="https://www.missionmississippi.org/our-partners">Become a partner</a></div></details><details name="mms"><summary class="mmh-k">Stories</summary><div class="mmh-d"><a href="https://www.missionmississippi.org/our-stories">Our stories</a><a href="https://www.missionmississippi.org/blog">Blog</a><a href="https://www.buzzsprout.com/1618753">Podcast</a><a href="https://www.youtube.com/user/MissionMississippi">Videos</a><a href="https://irp.cdn-website.com/9afd6b34/files/uploaded/FINAL+2026+Impact+Report+-+A5+Landscape.pdf">Impact report</a></div></details><details name="mms"><summary class="mmh-k">About</summary><div class="mmh-d"><a href="https://www.missionmississippi.org/our-identity">Who we are</a><a href="https://www.missionmississippi.org/our-history">Our history</a><a href="https://www.missionmississippi.org/our-future">Our future</a><a href="https://www.missionmississippi.org/our-team">Our team</a><a href="https://www.missionmississippi.org/our-board">Our board</a><a href="https://www.missionmississippi.org/contact-us">Contact</a></div></details></nav></details></div></header>
-
-<!-- HUB NAV -->
-<nav class="nav">
-  <a class="nav-brand" href="index.html">
-    <div class="nav-title">
-      Hub <span>Local Movements</span>
-    </div>
-  </a>
-  <div class="nav-links">
-    <a class="nav-link" href="#movements">Movement map</a>
-    <a class="nav-link" href="#events">Events</a>
-    <a class="nav-link" href="#resources">Resources</a>
-    <a class="nav-link" href="#start">Start a movement</a>
-  </div>
-  <div class="nav-right">
-    <div class="acct">
-      <button class="nav-btn nav-btn-action" id="signin-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleSignIn(event)">Sign in <span aria-hidden="true">&#9662;</span></button>
-      <div class="signin-menu" id="signin-menu">
-        <a class="acct-item" href="coordinator.html">Coordinators</a>
-        <a class="acct-item" href="board.html">Board members</a>
-        <a class="acct-item" href="admin.html">Staff</a>
-      </div>
-    </div>
-  </div>
-</nav>
-
-<div class="mobile-tabs" id="mobile-tabs">
-  <a href="#movements" data-t="movements">Movement map</a>
-  <a href="#announcements" data-t="announcements">Announcements</a>
-  <a href="#events" data-t="events">Events</a>
-  <a href="#resources" data-t="resources">Resources</a>
-  <a href="#start" data-t="start">Start a movement</a>
-</div>
 
 <!-- EVENT SIGN-UP -->
 <div class="modal-overlay" id="modal-signup">
@@ -455,45 +436,11 @@ function toast(msg, type='success') {
 }
 
 
-// ── MOBILE TAB HIGHLIGHT
-(function () {
-  const tabs = document.getElementById('mobile-tabs');
-  if (!tabs) return;
-  const ids = ['movements','announcements','events','resources','start'];
-  let ticking = false;
-  function update() {
-    ticking = false;
-    if (getComputedStyle(tabs).display === 'none') return;
-    let current = '';
-    ids.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= 140) current = id; });
-    tabs.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.dataset.t === current));
-    const act = tabs.querySelector('a.active');
-    if (act) { const r = act.getBoundingClientRect(); if (r.left < 8 || r.right > window.innerWidth - 8) tabs.scrollTo({ left: act.offsetLeft - 16, behavior: 'smooth' }); }
-  }
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
-})();
-
-// ── SIGN-IN MENU
-// Site menu: close on a click elsewhere or Escape
+// ── TOP MENUS: close on a click elsewhere, on a link, or Escape
 function closeSiteMenu(except) { document.querySelectorAll('#site-header details[open]').forEach(d => { if (!except || !d.contains(except)) d.open = false; }); }
-document.addEventListener('click', e => closeSiteMenu(e.target));
+document.addEventListener('click', e => closeSiteMenu(e.target.closest('a') ? null : e.target));
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const o = document.activeElement && document.activeElement.closest('#site-header details[open]'); closeSiteMenu(); if (o) o.querySelector('summary').focus(); });
 document.querySelector('.mmf-y').textContent = new Date().getFullYear();
-
-function toggleSignIn(e) {
-  e.stopPropagation();
-  const m = document.getElementById('signin-menu');
-  const open = m.style.display !== 'block';
-  m.style.display = open ? 'block' : 'none';
-  document.getElementById('signin-btn').setAttribute('aria-expanded', String(open));
-}
-function closeSignIn() {
-  document.getElementById('signin-menu').style.display = 'none';
-  document.getElementById('signin-btn').setAttribute('aria-expanded', 'false');
-}
-document.addEventListener('click', closeSignIn);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSignIn(); });
 
 // ── MISSISSIPPI COUNTY MAP — shared between index.html and admin.html
 let _topoCache = null;
