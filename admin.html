@@ -43,6 +43,7 @@
 <script src="assets/qrcode.js"></script>
 <script src="assets/signin.js"></script>
 <script src="assets/vehicle.js"></script>
+<script src="assets/hub-files.js"></script>
 </head>
 <body>
 
@@ -258,8 +259,7 @@
         <nav class="sidebar-nav">
           <a class="sidebar-link" href="#" onclick="showSection('announcements')"><svg class="sidebar-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M18 3a1 1 0 00-1.447-.894L8.763 6H5a3 3 0 000 6h.28l1.771 5.316A1 1 0 008 18h1a1 1 0 001-1v-4.382l6.553 3.276A1 1 0 0018 15V3z"/></svg>Announcements</a>
           <a class="sidebar-link" href="#" onclick="showSection('events')"><svg class="sidebar-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"/></svg>Events</a>
-          <a class="sidebar-link" href="#" onclick="showSection('documents')"><svg class="sidebar-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z"/></svg>Documents</a>
-          <a class="sidebar-link" href="#" onclick="showSection('assets')"><svg class="sidebar-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/></svg>Assets</a>
+          <a class="sidebar-link" href="#" onclick="showSection('files')"><svg class="sidebar-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z"/></svg>Files</a>
         </nav>
       </div>
       <div class="sidebar-section" style="margin-top:1rem;display:none;" id="sidebar-vehicle-group">
@@ -663,18 +663,13 @@
         <div id="events-list"><div class="empty-state"><div class="empty-state-text">Loading...</div></div></div>
       </div>
 
-      <!-- DOCUMENTS -->
-      <div id="section-documents" style="display:none">
+      <!-- FILES -->
+      <div id="section-files" style="display:none">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
-          <div><h1 class="page-title">Documents</h1><p class="page-sub">Playbooks, guides, and templates available for download on the public hub. Paste a file URL (Google Drive, Dropbox, etc.).</p></div>
-          <button class="btn btn-primary" onclick="openModal('modal-doc')">+ Add Document</button>
+          <div><h1 class="page-title">Files</h1><p class="page-sub">Guides, templates, logos and movement files. Each file is stored in SharePoint and opens only for the people you choose. Board files are under Board Portal.</p></div>
+          <button class="btn btn-primary" id="hf-add" onclick="HubFiles.add()" disabled>+ Upload File</button>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>Title</th><th>Category</th><th>Size</th><th>Added</th><th></th></tr></thead>
-            <tbody id="docs-table"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1.5rem;">Loading...</td></tr></tbody>
-          </table>
-        </div>
+        <div id="files-mount"></div>
       </div>
 
       <!-- BOARD PORTAL CONTENT -->
@@ -764,20 +759,6 @@
             <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Term</th><th>Status</th><th></th></tr></thead>
             <tbody id="bd-roster-table"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem;">Loading...</td></tr></tbody>
           </table></div>
-        </div>
-      </div>
-
-      <!-- ASSETS -->
-      <div id="section-assets" style="display:none">
-        <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
-          <div><h1 class="page-title">Brand Assets</h1><p class="page-sub">Logos, flyers, and social media templates. Paste a file URL.</p></div>
-          <button class="btn btn-primary" onclick="openModal('modal-asset')">+ Add Asset</button>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>Title</th><th>Category</th><th>Added</th><th></th></tr></thead>
-            <tbody id="assets-table"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1.5rem;">Loading...</td></tr></tbody>
-          </table>
         </div>
       </div>
 
@@ -1142,45 +1123,6 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-doc">
-  <div class="modal">
-    <div class="modal-header"><div class="modal-title">Add Document</div><button class="modal-close" onclick="closeModal('modal-doc')">&times;</button></div>
-    <div class="modal-body">
-      <div class="form-group"><label class="form-label">Title</label><input class="form-input" id="doc-title" type="text" placeholder="Document name"></div>
-      <div class="form-group">
-        <label class="form-label">Category</label>
-        <select class="form-select" id="doc-cat"><option>Playbook</option><option>Startup Guide</option><option>Templates</option><option>Training</option><option>Other</option></select>
-      </div>
-      <div class="form-group"><label class="form-label">File URL</label><input class="form-input" id="doc-url" type="url" placeholder="Google Drive, Dropbox, or direct link..."><div class="form-hint">Use a shareable link with view access for anyone.</div></div>
-      <div class="form-group"><label class="form-label">File Size (optional)</label><input class="form-input" id="doc-size" type="text" placeholder="e.g. 2.4 MB"></div>
-      <div class="form-error" id="doc-error"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeModal('modal-doc')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveDocument()">Add Document</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modal-asset">
-  <div class="modal">
-    <div class="modal-header"><div class="modal-title">Add Asset</div><button class="modal-close" onclick="closeModal('modal-asset')">&times;</button></div>
-    <div class="modal-body">
-      <div class="form-group"><label class="form-label">Title</label><input class="form-input" id="ast-title" type="text" placeholder="Asset name"></div>
-      <div class="form-group">
-        <label class="form-label">Category</label>
-        <select class="form-select" id="ast-cat"><option>Logo</option><option>Flyer</option><option>Social Media</option><option>Brand Colors</option><option>Other</option></select>
-      </div>
-      <div class="form-group"><label class="form-label">File URL</label><input class="form-input" id="ast-url" type="url" placeholder="Direct download or shareable link..."></div>
-      <div class="form-error" id="ast-error"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeModal('modal-asset')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveAsset()">Add Asset</button>
-    </div>
-  </div>
-</div>
-
 <!-- BOARD: DOCUMENT -->
 <div class="modal-overlay" id="modal-bdoc">
   <div class="modal">
@@ -1498,6 +1440,7 @@ async function verifyAndLoad() {
   const userEmail = userData.email;
   currentUserId = userId;
   currentUserEmail = userEmail;
+  HubFiles.init({ token: () => session && session.access_token, sbUrl: SB_URL, sbKey: SB_KEY, toast, fmtDate, mount: 'files-mount', admin: true, userId, movements: () => movements, movementId: () => null });
   const profiles = await dbGet('lm_profiles', { id:`eq.${userId}`, select:'*' }, token);
   if (!profiles.length || profiles[0].role !== 'admin') {
     auth.clearSession();
@@ -1596,7 +1539,7 @@ async function loadMovementsData() {
 function showSection(name) {
   if (name === 'vehicle' && !mySuper) { toast('The vehicle log is available to super admins only.', 'error'); return; }
   if (name === 'board' && !mySuper) { toast('The Board portal content is managed by super admins.', 'error'); return; }
-  ['impact','statewide','vehicle','staff','roster','evals','overview','movements','coordinators','submit-report','reports','stories','profiles','training','prayer','timeline','milestone-overview','announcements','events','documents','assets','board']
+  ['impact','statewide','vehicle','staff','roster','evals','overview','movements','coordinators','submit-report','reports','stories','profiles','training','prayer','timeline','milestone-overview','announcements','events','files','board']
     .forEach(s => { document.getElementById('section-'+s).style.display = s===name?'block':'none'; });
   document.querySelectorAll('.sidebar-link, .mobile-tabs a').forEach(l=>l.classList.remove('active'));
   document.querySelectorAll(`[onclick*="showSection('${name}')"]`).forEach(l=>l.classList.add('active'));
@@ -1609,7 +1552,7 @@ function showSection(name) {
     overview:loadOverview, movements:loadMovementsTable,
     coordinators:loadCoordinators, 'submit-report':loadSubmitReport, reports:loadAllReports,
     stories:loadStories, profiles:loadCommunityProfiles, training:loadAdminTraining, prayer:loadAdminPrayer, timeline:loadTimeline, 'milestone-overview':loadMilestoneOverview, announcements:loadAnnouncements,
-    events:loadEvents, documents:loadDocuments, assets:loadAssets, board:loadBoardAdmin, impact:loadImpact, staff:loadStaff, roster:loadRoster, evals:loadEvals, statewide:loadStatewideAdmin, vehicle:() => Vehicle.load()
+    events:loadEvents, files:HubFiles.load, board:loadBoardAdmin, impact:loadImpact, staff:loadStaff, roster:loadRoster, evals:loadEvals, statewide:loadStatewideAdmin, vehicle:() => Vehicle.load()
   };
   if (loaders[name]) loaders[name]();
 }
@@ -2339,53 +2282,6 @@ async function saveEvent() {
   closeModal('modal-event'); toast(_edLast ? 'Event updated.' : 'Event added.'); loadEvents();
 }
 async function deleteEvent(id) { if(!confirm('Delete this event?')) return; await dbDelete('lm_events',id,session.access_token); toast('Deleted.'); loadEvents(); }
-
-// ── DOCUMENTS
-async function loadDocuments() {
-  const items = await dbGet('lm_documents', { select:'*', order:'category.asc,title.asc' }, session.access_token);
-  _edRows.doc = items;
-  const tbody = document.getElementById('docs-table');
-  if (!items.length) { tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1.5rem;">No documents yet.</td></tr>'; return; }
-  tbody.innerHTML = items.map(d=>`<tr>
-    <td><a href="${d.file_url}" target="_blank" style="color:var(--blue-ink);font-weight:600;">${escHtml(d.title)}</a></td>
-    <td><span class="badge badge-navy">${escHtml(d.category)}</span></td>
-    <td style="color:var(--muted);">${escHtml(d.file_size||'—')}</td>
-    <td style="color:var(--muted);font-size:0.8rem;">${fmtDate(d.created_at)}</td>
-    <td style="white-space:nowrap;"><button class="btn btn-sm btn-outline" onclick="editEntry('doc','${d.id}')">Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteDoc('${d.id}')">Delete</button></td>
-  </tr>`).join('');
-}
-async function saveDocument() {
-  const title=document.getElementById('doc-title').value.trim();
-  const url=document.getElementById('doc-url').value.trim();
-  const errEl=document.getElementById('doc-error'); errEl.style.display='none';
-  if (!title||!url) { errEl.textContent='Title and URL required.'; errEl.style.display='block'; return; }
-  try { await edSave('doc','lm_documents',{ title, category:document.getElementById('doc-cat').value, file_url:url, file_size:document.getElementById('doc-size').value.trim()||null },{ created_by:currentUserId }); } catch (e) { errEl.textContent=e.message||'Could not save.'; errEl.style.display='block'; return; }
-  closeModal('modal-doc'); toast(_edLast ? 'Document updated.' : 'Document added.'); loadDocuments();
-}
-async function deleteDoc(id) { if(!confirm('Delete this document?')) return; await dbDelete('lm_documents',id,session.access_token); toast('Deleted.'); loadDocuments(); }
-
-// ── ASSETS
-async function loadAssets() {
-  const items = await dbGet('lm_assets', { select:'*', order:'category.asc,title.asc' }, session.access_token);
-  _edRows.asset = items;
-  const tbody = document.getElementById('assets-table');
-  if (!items.length) { tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1.5rem;">No assets yet.</td></tr>'; return; }
-  tbody.innerHTML = items.map(a=>`<tr>
-    <td><a href="${a.file_url}" target="_blank" style="color:var(--blue-ink);font-weight:600;">${escHtml(a.title)}</a></td>
-    <td><span class="badge badge-coral">${escHtml(a.category)}</span></td>
-    <td style="color:var(--muted);font-size:0.8rem;">${fmtDate(a.created_at)}</td>
-    <td style="white-space:nowrap;"><button class="btn btn-sm btn-outline" onclick="editEntry('asset','${a.id}')">Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteAsset('${a.id}')">Delete</button></td>
-  </tr>`).join('');
-}
-async function saveAsset() {
-  const title=document.getElementById('ast-title').value.trim();
-  const url=document.getElementById('ast-url').value.trim();
-  const errEl=document.getElementById('ast-error'); errEl.style.display='none';
-  if (!title||!url) { errEl.textContent='Title and URL required.'; errEl.style.display='block'; return; }
-  try { await edSave('asset','lm_assets',{ title, category:document.getElementById('ast-cat').value, file_url:url },{ created_by:currentUserId }); } catch (e) { errEl.textContent=e.message||'Could not save.'; errEl.style.display='block'; return; }
-  closeModal('modal-asset'); toast(_edLast ? 'Asset updated.' : 'Asset added.'); loadAssets();
-}
-async function deleteAsset(id) { if(!confirm('Delete this asset?')) return; await dbDelete('lm_assets',id,session.access_token); toast('Deleted.'); loadAssets(); }
 
 // ── MISSISSIPPI COUNTY MAP — shared between index.html and admin.html
 let _topoCache = null;
@@ -3326,9 +3222,11 @@ async function saveBoardDoc() {
     if (file.size > BD_MAX_BYTES) return bdErr('bd-error', 'That file is ' + (file.size / 1048576).toFixed(1) + ' MB. The limit is 25 MB. Try saving it as a smaller PDF.');
   }
   const btn = document.getElementById('bd-save-btn'); btn.disabled = true; btn.textContent = 'Saving...';
-  let path = null;
+  let path = null, kept = null;
   try {
-    if (file) {
+    if (file && await HubFiles.connected()) {
+      kept = await HubFiles.upload(file, 'board', null, p => { btn.textContent = 'Uploading ' + p + '%'; });
+    } else if (file) {
       path = `${cat}/${new Date().getFullYear()}/${Date.now()}-${bdSafeName(file.name)}`;
       const up = await fetch(`${SB_URL}/storage/v1/object/${BD_BUCKET}/${bdPathEnc(path)}`, {
         method: 'POST',
@@ -3346,6 +3244,7 @@ async function saveBoardDoc() {
       meeting_id: document.getElementById('bd-meeting').value || null,
       doc_date: document.getElementById('bd-date').value || null,
       file_path: path, file_name: file ? file.name : null, file_size: file ? file.size : null,
+      ...(kept ? { item_id: kept.item_id } : {}),
       external_url: file ? null : url,
       status: publish ? 'published' : 'draft',
       published_at: publish ? new Date().toISOString() : null,
@@ -3362,6 +3261,7 @@ async function saveBoardDoc() {
 }
 async function openBoardDoc(id) {
   const d = _bd.docs.find(x => x.id === id); if (!d) return;
+  if (d.item_id) return HubFiles.preview('board', d.id, d.title);
   const w = window.open('', '_blank');
   try {
     let target = d.external_url;
@@ -3393,6 +3293,7 @@ async function deleteBoardDoc(id) {
   const d = _bd.docs.find(x => x.id === id); if (!d) return;
   if (!confirm(`Delete "${d.title}"? This also removes the uploaded file.`)) return;
   try {
+    if (d.item_id) { const x = await HubFiles.remove('board', id); toast(x.kept ? 'Removed from the Hub. The file is still in SharePoint.' : 'Deleted.'); loadBoardAdmin(); return; }
     await bdWrite('DELETE', 'lm_board_documents', null, id);
     if (d.file_path) await fetch(`${SB_URL}/storage/v1/object/${BD_BUCKET}/${bdPathEnc(d.file_path)}`, { method:'DELETE', headers: sbHeaders(session.access_token) });
     toast('Deleted.'); loadBoardAdmin();
@@ -3752,8 +3653,7 @@ function searchSources() {
     { label: 'Announcements', section: 'announcements', table: 'lm_announcements', title: r => r.title, sub: r => clip(r.body, 90) },
     { label: 'Events', section: 'events', table: 'lm_events', title: r => r.title, sub: r => [fmtDate(r.event_date), r.location].filter(Boolean).join(' · ') },
     { label: 'Staff activity', section: 'staff', table: 'lm_staff_activities', title: r => [r.staff_name, r.activity_type].filter(Boolean).join(': '), sub: r => [fmtDate(r.activity_date), r.title, r.host_org].filter(Boolean).join(' · ') },
-    { label: 'Documents', section: 'documents', table: 'lm_documents', title: r => r.title, sub: r => r.category || '' },
-    { label: 'Assets', section: 'assets', table: 'lm_assets', title: r => r.title, sub: r => r.category || '' }
+    { label: 'Files', section: 'files', table: 'lm_files', title: r => r.title, sub: r => [r.category, r.file_name].filter(Boolean).join(' · ') }
   ];
   if (mySuper) src.push(
     { label: 'Board documents', section: 'board', table: 'lm_board_documents', title: r => r.title, sub: r => [r.category, r.status].filter(Boolean).join(' · ') },
@@ -3825,7 +3725,7 @@ const EXPORT_TABLES = [
   ['Movements', 'lm_movements'], ['Users', 'lm_profiles'], ['Community profiles', 'lm_community_profiles'], ['Roster', 'lm_roster'],
   ['Event reports', 'lm_event_reports'], ['Milestones', 'lm_milestones'], ['Training records', 'lm_training_records'], ['Stories', 'lm_stories'],
   ['Prayer wall', 'lm_prayer_wall'], ['Announcements', 'lm_announcements'], ['Events', 'lm_events'], ['Event sign-ups', 'lm_event_rsvps'],
-  ['Documents', 'lm_documents'], ['Assets', 'lm_assets'], ['Invitations', 'lm_invitations'], ['Board meetings', 'lm_board_meetings'],
+  ['Files', 'lm_files'], ['Invitations', 'lm_invitations'], ['Board meetings', 'lm_board_meetings'],
   ['Board documents', 'lm_board_documents'], ['Board action items', 'lm_board_actions'], ['Board roster', 'lm_board_roster'], ['Staff activity', 'lm_staff_activities'], ['Vehicle log', 'lm_vehicle_trips'], ['Board events', 'lm_board_events'], ['Strategic plan', 'lm_strategic_goals'], ['Board motions', 'lm_board_motions'], ['Training evaluations', 'lm_training_evaluations'], ['Change log', 'lm_audit']
 ];
 async function fetchAllRows(table, token) {
@@ -4530,11 +4430,11 @@ function imExport() {
 
 <script>
 // ── EDIT ANY ENTRY
-// The Add windows for announcements, events, documents and assets double as Edit windows. Reports, stories,
+// The Add windows for announcements and events double as Edit windows. Reports, stories,
 // prayer requests and movements share one Edit window (modal-ed).
 var _ed = {}, _edRows = {}, _edLast = false, _edCur = null;
-var ED_MODALS = { announce: 'modal-announce', event: 'modal-event', doc: 'modal-doc', asset: 'modal-asset' };
-var ED_SAVE_LABEL = { announce: 'Publish', event: 'Add Event', doc: 'Add Document', asset: 'Add Asset' };
+var ED_MODALS = { announce: 'modal-announce', event: 'modal-event' };
+var ED_SAVE_LABEL = { announce: 'Publish', event: 'Add Event' };
 async function edSave(kind, table, row, createOnly) {
   _edLast = !!_ed[kind];
   if (_ed[kind]) return dbPatch(table, _ed[kind], row, session.access_token);
@@ -4557,9 +4457,7 @@ function editEntry(kind, id) {
       v('ev-title', row.title); edSetSelect('ev-type', row.event_type); v('ev-date', String(row.event_date || '').slice(0, 10)); v('ev-location', row.location); v('ev-desc', row.description); v('ev-url', row.registration_url); fillEvMovements(); v('ev-local-mov', row.movement_id);
       document.getElementById('ev-rsvp').checked = row.rsvp_enabled === true; v('ev-limit', row.rsvp_limit);
     }
-    if (kind === 'doc') { v('doc-title', row.title); edSetSelect('doc-cat', row.category); v('doc-url', row.file_url); v('doc-size', row.file_size); }
-    if (kind === 'asset') { v('ast-title', row.title); edSetSelect('ast-cat', row.category); v('ast-url', row.file_url); }
-    m.querySelector('.modal-title').textContent = 'Edit ' + { announce: 'Announcement', event: 'Event', doc: 'Document', asset: 'Asset' }[kind];
+    m.querySelector('.modal-title').textContent = 'Edit ' + { announce: 'Announcement', event: 'Event' }[kind];
     m.querySelector('.modal-footer .btn-primary').textContent = 'Save changes';
     openModal(ED_MODALS[kind]); return;
   }

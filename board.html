@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/hub.css">
+<script src="assets/hub-files.js"></script>
 <style>
 .vote-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--mist2); margin: 0.5rem 0 0.4rem; }
 .vote-bar > span { display: block; height: 100%; }
@@ -547,6 +548,7 @@ function fmtSize(b) {
 }
 async function openDoc(id) {
   const d = _docIndex[id]; if (!d) return;
+  if (d.item_id) return HubFiles.preview('board', d.id, d.title);
   const w = window.open('', '_blank');
   const fail = msg => { if (w) w.close(); toast(msg, 'error'); };
   try {
@@ -563,6 +565,7 @@ async function openDoc(id) {
     } else { fail('This document has no file attached.'); }
   } catch (e) { fail('That file could not be opened.'); }
 }
+HubFiles.init({ token: () => session && session.access_token, sbUrl: SB_URL, sbKey: SB_KEY, toast, fmtDate, movements: () => [], movementId: () => null });
 let _docIndex = {};
 function indexDocs(list) { list.forEach(d => { _docIndex[d.id] = d; }); }
 
@@ -575,7 +578,8 @@ function docRow(d, showTag) {
       ${d.description ? `<div class="doc-desc">${escHtml(d.description)}</div>` : ''}
       <div class="doc-desc">${escHtml(fmtDate(d.doc_date || d.published_at || d.created_at))}${d.file_size ? ' &middot; ' + escHtml(fmtSize(d.file_size)) : ''}</div>
     </div>
-    <button class="btn btn-sm btn-outline" onclick="openDoc('${escHtml(d.id)}')">Open</button>
+    <button class="btn btn-sm btn-outline" onclick="openDoc('${escHtml(d.id)}')">${d.item_id ? 'Preview' : 'Open'}</button>
+    ${d.item_id ? `<button class="btn btn-sm btn-outline" onclick="HubFiles.download('board','${escHtml(d.id)}')">Download</button>` : ''}
   </div>`;
 }
 const EMPTY = t => `<div class="empty-state-text" style="color:var(--muted);padding:0.5rem 0;">${t}</div>`;

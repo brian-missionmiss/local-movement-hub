@@ -37,6 +37,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="assets/qrcode.js"></script>
 <script src="assets/signin.js"></script>
+<script src="assets/hub-files.js"></script>
 </head>
 <body>
 
@@ -171,6 +172,7 @@
     <a href="#" onclick="showSection('directory');return false;">Directory</a>
     <a href="#" onclick="showSection('reports');return false;">Report Event</a>
     <a href="#" onclick="showSection('stories');return false;">Submit Story</a>
+    <a href="#" onclick="showSection('files');return false;">Files</a>
     <span class="tab-sep"></span>
     <a href="index.html#events" target="_blank" rel="noopener">Statewide Events</a>
     <a href="index.html#resources" target="_blank" rel="noopener">Documents</a>
@@ -239,9 +241,9 @@
             <svg class="sidebar-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"/><path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"/></svg>
             Statewide Events
           </a>
-          <a class="sidebar-link" href="index.html#resources" target="_blank">
+          <a class="sidebar-link" href="#" onclick="showSection('files')">
             <svg class="sidebar-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
-            Documents
+            Files
           </a>
         </nav>
       </div>
@@ -569,6 +571,15 @@
         <div id="prayer-wall-list" style="display:flex;flex-direction:column;gap:0.75rem;">
           <div class="empty-state"><div class="empty-state-text">Loading prayer requests...</div></div>
         </div>
+      </div>
+
+      <!-- FILES SECTION -->
+      <div id="section-files" style="display:none">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+          <div><h1 class="page-title">Files</h1><p class="page-sub">Your movement's files, plus guides and logos from Headquarters. Files you upload are seen only by your movement's coordinators and Headquarters admins.</p></div>
+          <button class="btn btn-primary" id="hf-add" onclick="HubFiles.add()" disabled>+ Upload File</button>
+        </div>
+        <div id="files-mount"></div>
       </div>
 
       <!-- COORDINATOR DIRECTORY SECTION -->
@@ -989,6 +1000,7 @@ async function loadUserData() {
   const userData = await userResp.json();
   const userId = userData.id;
   userId_global = userId;
+  HubFiles.init({ token: () => session && session.access_token, sbUrl: SB_URL, sbKey: SB_KEY, toast, fmtDate, mount: 'files-mount', admin: false, userId, movements: () => (movement ? [movement] : []), movementId: () => (profile && profile.movement_id) || null });
   const userEmail = userData.email;
   // Get profile
   const profiles = await dbGet('lm_profiles', { id: `eq.${userId}`, select: '*' }, token);
@@ -1053,7 +1065,7 @@ async function loadUserData() {
 
 // ── SECTIONS
 function showSection(name) {
-  ['dashboard','roster','events','reports','stories','traineval','profile','training','milestones','prayer','directory'].forEach(s => {
+  ['dashboard','roster','events','reports','stories','traineval','profile','training','milestones','prayer','directory','files'].forEach(s => {
     document.getElementById('section-'+s).style.display = s===name?'block':'none';
   });
   document.querySelectorAll('.sidebar-link, .nav-link, .mobile-tabs a').forEach(l => l.classList.remove('active'));
@@ -1072,6 +1084,7 @@ function showSection(name) {
   if (name==='milestones') loadMilestones();
   if (name==='prayer')     loadPrayerWall();
   if (name==='directory')  loadDirectory();
+  if (name==='files')      HubFiles.load();
 }
 
 // ── DASHBOARD

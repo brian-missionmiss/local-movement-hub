@@ -148,6 +148,8 @@ body { background: var(--white); }
 .doc-card-title { font-weight: 700; font-size: 1.1rem; line-height: 1.35; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .doc-card:hover .doc-card-title { text-decoration-thickness: 3px; }
 .doc-card-meta { font-size: 0.88rem; color: var(--muted); margin-top: 0.25rem; }
+.doc-card a.doc-card-title { color: var(--navy); }
+.doc-card-dl { display: inline-block; margin-top: 0.5rem; font-size: 0.9rem; font-weight: 700; color: var(--blue-ink); text-underline-offset: 3px; }
 .doc-sub { margin: 3rem 0 1.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 4rem; align-items: end; }
 .doc-sub h3 { font-family: var(--display); font-weight: 800; font-size: 2rem; line-height: 1; text-transform: uppercase; }
 
@@ -883,26 +885,30 @@ async function submitSignup() {
   } catch (e) { fail('Could not reach the server. Please check your connection and try again.'); }
 }
 
-async function loadDocuments() {
-  const items = await dbGet('lm_documents', { select: '*', order: 'category.asc,title.asc' });
-  const el = document.getElementById('docs-grid');
-  if (!items.length) { el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-text">No documents uploaded yet.</div></div>'; return; }
-  el.innerHTML = items.map(d => `
-    <a class="doc-card" href="${d.file_url}" target="_blank">
-      <div class="doc-card-title">${escHtml(d.title)}</div>
-      <div class="doc-card-meta">${[d.category === 'Other' ? '' : d.category, d.file_size].filter(Boolean).map(escHtml).join(', ')}</div>
-    </a>`).join('');
+// Public files come from SharePoint through /api/files. Until the older links are moved over, they still show.
+const BRAND_CATS = ['Logo', 'Flyer', 'Social Media', 'Brand Colors'];
+let _pubFiles = null;
+function publicFiles() { return _pubFiles || (_pubFiles = dbGet('lm_files', { select: 'id,title,category,file_name,file_size', audience: 'eq.public', order: 'category.asc,title.asc' }).catch(() => [])); }
+function fileSize(b) { b = Number(b); return !b ? '' : b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+function fileCard(f) {
+  const u = '/api/files?id=' + encodeURIComponent(f.id), t = escHtml(f.title);
+  const meta = [f.category === 'Other' ? '' : f.category, (f.file_name.split('.').pop() || '').toUpperCase(), fileSize(f.file_size)].filter(Boolean).map(escHtml).join(', ');
+  return `<div class="doc-card"><div><a class="doc-card-title" href="${u}&amp;preview=1" target="_blank" rel="noopener">${t}</a></div>
+      <div class="doc-card-meta">${meta}</div><a class="doc-card-dl" href="${u}" aria-label="Download ${t}">Download</a></div>`;
 }
-
+const linkCard = (d, meta) => `<a class="doc-card" href="${escHtml(d.file_url)}" target="_blank" rel="noopener"><div class="doc-card-title">${escHtml(d.title)}</div><div class="doc-card-meta">${meta}</div></a>`;
+const noFiles = t => '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-text">' + t + '</div></div>';
+async function loadDocuments() {
+  const files = await publicFiles(), el = document.getElementById('docs-grid');
+  if (files.length) { const list = files.filter(f => !BRAND_CATS.includes(f.category)); el.innerHTML = list.length ? list.map(fileCard).join('') : noFiles('No documents uploaded yet.'); return; }
+  const items = await dbGet('lm_documents', { select: '*', order: 'category.asc,title.asc' });
+  el.innerHTML = items.length ? items.map(d => linkCard(d, [d.category === 'Other' ? '' : d.category, d.file_size].filter(Boolean).map(escHtml).join(', '))).join('') : noFiles('No documents uploaded yet.');
+}
 async function loadAssets() {
+  const files = await publicFiles(), el = document.getElementById('assets-grid');
+  if (files.length) { const list = files.filter(f => BRAND_CATS.includes(f.category)); el.innerHTML = list.length ? list.map(fileCard).join('') : noFiles('No assets uploaded yet.'); return; }
   const items = await dbGet('lm_assets', { select: '*', order: 'category.asc,title.asc' });
-  const el = document.getElementById('assets-grid');
-  if (!items.length) { el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-text">No assets uploaded yet.</div></div>'; return; }
-  el.innerHTML = items.map(a => `
-    <a class="doc-card" href="${a.file_url}" target="_blank">
-      <div class="doc-card-title">${escHtml(a.title)}</div>
-      <div class="doc-card-meta">${escHtml(a.category)}</div>
-    </a>`).join('');
+  el.innerHTML = items.length ? items.map(a => linkCard(a, escHtml(a.category))).join('') : noFiles('No assets uploaded yet.');
 }
 
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
