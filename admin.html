@@ -176,7 +176,7 @@
       </button>
       <button class="portal-card" type="button" onclick="enterCoordinatorView()">
         <div class="sec-h">Coordinator Portal</div>
-        <p>Work from a local movement perspective</p>
+        <p>Work from a Local Movement perspective</p>
       </button>
       <button class="portal-card" id="card-board" type="button" onclick="enterBoardView()">
         <div class="sec-h">Board Portal</div>
@@ -337,7 +337,7 @@
       <!-- MOVEMENTS -->
       <div id="section-movements" style="display:none">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
-          <div><h1 class="page-title">Movements</h1><p class="page-sub">Manage local movement cities and phases.</p></div>
+          <div><h1 class="page-title">Movements</h1><p class="page-sub">Manage Local Movement cities and phases.</p></div>
           <button class="btn btn-primary" onclick="openMovementModal()">+ Add Movement</button>
         </div>
         <div class="table-wrap">
@@ -369,7 +369,7 @@
       <!-- EVENT REPORTS -->
       <div id="section-reports" style="display:none">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
-          <div><h1 class="page-title">Event Reports</h1><p class="page-sub">All activity reports submitted by local movements.</p></div>
+          <div><h1 class="page-title">Event Reports</h1><p class="page-sub">All activity reports submitted by Local Movements.</p></div>
           <div style="display:flex;gap:0.45rem;align-items:center;">
             <button class="btn btn-sm btn-outline" onclick="exportAllReportsXLSX()">Export XLSX</button>
             <button class="btn btn-sm btn-outline" onclick="exportAllReportsPDF()">Export PDF</button>
@@ -398,7 +398,7 @@
       <div id="section-submit-report" style="display:none">
         <div class="page-header">
           <h1 class="page-title">Submit Event Report</h1>
-          <p class="page-sub">Record activity on behalf of any local movement.</p>
+          <p class="page-sub">Record activity on behalf of any Local Movement.</p>
         </div>
         <div class="card" style="max-width:560px;">
           <div class="form-group">
@@ -447,7 +447,7 @@
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
           <div>
             <h1 class="page-title">Impact Dashboard</h1>
-            <p class="page-sub" id="im-sub">Totals from local movement reports and staff activity.</p>
+            <p class="page-sub" id="im-sub">Totals from Local Movement reports and staff activity.</p>
           </div>
           <div class="no-print" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
             <select class="form-select" id="im-period" style="width:auto;" onchange="imPeriodChanged()"></select>
@@ -459,15 +459,15 @@
         <div class="form-error" id="im-error" style="display:none;"></div>
         <div id="im-cards" class="im-cards"></div>
         <h2 class="im-h">Our work</h2>
-        <div class="table-wrap"><table class="data-table"><thead><tr><th>Activity</th><th>Local movements</th><th>Staff-led</th><th>Total</th></tr></thead><tbody id="im-work"></tbody></table></div>
-        <h2 class="im-h">By local movement</h2>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Activity</th><th>Local Movements</th><th>Staff-led</th><th>Total</th></tr></thead><tbody id="im-work"></tbody></table></div>
+        <h2 class="im-h">By Local Movement</h2>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Movement</th><th>Reports</th><th>People reached</th><th>Last event</th></tr></thead><tbody id="im-movements"></tbody></table></div>
         <h2 class="im-h">Who we reached</h2>
         <p class="im-note" id="im-demo-note"></p>
         <div id="im-demo"></div>
         <details class="im-how"><summary>How these numbers are counted</summary>
           <ul>
-            <li><strong>People reached</strong> adds the attendance on local movement reports and the audience on staff activities. A person who comes to three events is counted three times, so this is not the number of different individuals.</li>
+            <li><strong>People reached</strong> adds the attendance on Local Movement reports and the audience on staff activities. A person who comes to three events is counted three times, so this is not the number of different individuals.</li>
             <li>Podcast downloads are not included in people reached. They are shown on their own.</li>
             <li>Trainings combine movement-reported trainings and staff-led CHRADL trainings. If both log the same training it is counted twice, so check the table above.</li>
             <li>Race, age and education figures come only from reports where the coordinator filled in the optional attendee details. They are estimates. The percentages are of the people counted, not of everyone who attended.</li>
@@ -499,7 +499,7 @@
             <div class="form-group"><label class="form-label" for="sa-host">Host or organization</label><input class="form-input" type="text" id="sa-host" maxlength="200"></div>
             <div class="form-group"><label class="form-label" for="sa-location">Location</label><input class="form-input" type="text" id="sa-location" maxlength="200"></div>
           </div>
-          <div class="form-group"><label style="display:flex;gap:0.5rem;align-items:flex-start;font-size:0.88rem;line-height:1.4;cursor:pointer;"><input type="checkbox" id="sa-also" style="margin-top:0.2rem;"><span><strong>A local movement also reported this event.</strong> Check this so the same people are not counted twice. The activity stays on this list, but it is left out of the Impact Dashboard totals, because the local report already counts it.</span></label></div>
+          <div class="form-group"><label style="display:flex;gap:0.5rem;align-items:flex-start;font-size:0.88rem;line-height:1.4;cursor:pointer;"><input type="checkbox" id="sa-also" style="margin-top:0.2rem;"><span><strong>A Local Movement also reported this event.</strong> Check this so the same people are not counted twice. The activity stays on this list, but it is left out of the Impact Dashboard totals, because the local report already counts it.</span></label></div>
           <div class="form-group"><label class="form-label" for="sa-notes">Notes</label><textarea class="form-textarea" id="sa-notes" maxlength="2000" style="min-height:70px;"></textarea></div>
           <div class="form-error" id="sa-error"></div>
           <div style="display:flex;gap:0.5rem;"><button class="btn btn-primary" id="sa-save" onclick="saSave()">Save activity</button><button class="btn btn-outline" id="sa-cancel" style="display:none;" onclick="saReset()">Cancel edit</button></div>
@@ -507,7 +507,7 @@
         <details class="rd-details" style="max-width:760px;margin-bottom:1.5rem;">
           <summary>Add many at once (paste from a spreadsheet)</summary>
           <div class="rd-body">
-            <p class="rd-help">Paste rows with these columns in this order: date, staff member, type, title, host or organization, location, audience, downloads, notes, and optionally a last column with Yes if a local movement also reported it. Copy them straight from Excel, or use commas. A header row is fine. Dates can be 2026-03-14 or 3/14/2026. Types are matched by name, such as Speaking, Preaching, CHRADL, Podcast, Consulting or Worship.</p>
+            <p class="rd-help">Paste rows with these columns in this order: date, staff member, type, title, host or organization, location, audience, downloads, notes, and optionally a last column with Yes if a Local Movement also reported it. Copy them straight from Excel, or use commas. A header row is fine. Dates can be 2026-03-14 or 3/14/2026. Types are matched by name, such as Speaking, Preaching, CHRADL, Podcast, Consulting or Worship.</p>
             <textarea class="form-textarea" id="sa-bulk" style="min-height:120px;font-family:monospace;font-size:0.8rem;"></textarea>
             <div id="sa-bulk-result" class="rd-help" style="margin-top:0.6rem;"></div>
             <div style="display:flex;gap:0.5rem;margin-top:0.6rem;"><button class="btn btn-sm btn-outline" onclick="saBulkCheck()">Check rows</button><button class="btn btn-sm btn-primary" id="sa-bulk-go" onclick="saBulkImport()" disabled>Import checked rows</button></div>
@@ -603,7 +603,7 @@
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
           <div>
             <h1 class="page-title">Training Evaluations</h1>
-            <p class="page-sub">What participants said after local movement trainings, as entered by each movement.</p>
+            <p class="page-sub">What participants said after Local Movement trainings, as entered by each movement.</p>
           </div>
           <button class="btn btn-sm btn-outline" onclick="evExport()">Download Excel</button>
         </div>
@@ -622,7 +622,7 @@
       <div id="section-statewide" style="display:none">
         <div class="page-header">
           <h1 class="page-title">Statewide Snapshot</h1>
-          <p class="page-sub">Where local movements stand today, based on what coordinators have reported.</p>
+          <p class="page-sub">Where Local Movements stand today, based on what coordinators have reported.</p>
         </div>
         <div class="form-error" id="sw-error" style="display:none;margin-bottom:1rem;"></div>
         <div class="im-cards" id="sw-stats" style="margin-bottom:1.5rem;"></div>
@@ -636,7 +636,7 @@
 
       <!-- STORIES -->
       <div id="section-stories" style="display:none">
-        <div class="page-header"><h1 class="page-title">Stories</h1><p class="page-sub">Testimonies submitted by local movements. Approve to make them available for HQ use and the public map. Approve for social is a separate step that readies a story for Facebook and Instagram.</p></div>
+        <div class="page-header"><h1 class="page-title">Stories</h1><p class="page-sub">Testimonies submitted by Local Movements. Approve to make them available for HQ use and the public map. Approve for social is a separate step that readies a story for Facebook and Instagram.</p></div>
         <div id="stories-list"><div class="empty-state"><div class="empty-state-text">Loading...</div></div></div>
       </div>
 
@@ -810,7 +810,7 @@
 
       <!-- MILESTONE OVERVIEW (ADMIN) -->
       <div id="section-milestone-overview" style="display:none">
-        <div class="page-header"><h1 class="page-title">Milestone Overview</h1><p class="page-sub">Milestone completion across all local movements.</p></div>
+        <div class="page-header"><h1 class="page-title">Milestone Overview</h1><p class="page-sub">Milestone completion across all Local Movements.</p></div>
         <div class="table-wrap" style="overflow-x:auto;">
           <table class="data-table" id="milestone-matrix" style="min-width:900px;"></table>
         </div>
@@ -829,7 +829,7 @@
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
           <div>
             <h1 class="page-title">Training</h1>
-            <p class="page-sub">Module completion across all local movements. Click any county row to view member detail.</p>
+            <p class="page-sub">Module completion across all Local Movements. Click any county row to view member detail.</p>
           </div>
           <div style="display:flex;gap:0.45rem;">
             <button class="btn btn-sm btn-outline" onclick="exportAdminTrainingXLSX()">Export XLSX</button>
@@ -1125,7 +1125,7 @@
         </div>
         <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="ev-date" type="date"></div>
       </div>
-      <div class="form-group"><label class="form-label" for="ev-local-mov">Local movement</label><select class="form-select" id="ev-local-mov"><option value="">Statewide (no specific movement)</option></select><div class="form-hint">Choose a movement to show this event in that movement's panel on the public map. Leave as Statewide for events that belong to no one movement.</div></div>
+      <div class="form-group"><label class="form-label" for="ev-local-mov">Local Movement</label><select class="form-select" id="ev-local-mov"><option value="">Statewide (no specific movement)</option></select><div class="form-hint">Choose a movement to show this event in that movement's panel on the public map. Leave as Statewide for events that belong to no one movement.</div></div>
       <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="ev-location" type="text" placeholder="City, venue"></div>
       <div class="form-group"><label class="form-label">Description (optional)</label><textarea class="form-textarea" id="ev-desc" style="min-height:70px;" placeholder="Brief description..."></textarea></div>
       <div class="form-group"><label class="form-label">Registration URL (optional)</label><input class="form-input" id="ev-url" type="url" placeholder="https://..."></div>
@@ -4500,7 +4500,7 @@ async function loadImpact() {
 }
 function imRender() {
   const d = _im; if (!d) return;
-  document.getElementById('im-sub').textContent = `Period: ${d.rng.label}. Totals from local movement reports and staff activity.`;
+  document.getElementById('im-sub').textContent = `Period: ${d.rng.label}. Totals from Local Movement reports and staff activity.`;
   document.getElementById('im-cards').innerHTML = `<div class="im-print-title" style="grid-column:1/-1;">Mission Mississippi Impact Summary, ${escHtml(d.rng.label)}</div>` +
     d.cards.map((c, i) => `<div class="stat-card${i === 0 ? ' stat-accent' : ''}"><div class="stat-num">${fmtN(c.value)}</div><div class="stat-label">${escHtml(c.label)}</div>${c.sub ? `<div class="im-sub">${escHtml(c.sub)}</div>` : ''}</div>`).join('');
   document.getElementById('im-work').innerHTML = d.work.map(w => `<tr><td>${escHtml(w.label)}</td><td>${w.local === null ? '—' : fmtN(w.local)}</td><td>${w.staff === null ? '—' : fmtN(w.staff)}</td><td style="font-weight:700;">${fmtN(w.total)}</td></tr>`).join('');
@@ -4517,7 +4517,7 @@ function imExport() {
   if (typeof XLSX === 'undefined') { toast('The Excel tool did not load. Check your connection and try again.', 'error'); return; }
   const d = _im, wb = XLSX.utils.book_new(), add = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note: 'No rows in this period.' }]), name);
   add('Summary', [{ Metric: 'Period', Value: d.rng.label }, ...d.cards.map(c => ({ Metric: c.label, Value: c.value }))]);
-  add('Our work', d.work.map(w => ({ Activity: w.label, 'Local movements': w.local ?? '', 'Staff-led': w.staff ?? '', Total: w.total })));
+  add('Our work', d.work.map(w => ({ Activity: w.label, 'Local Movements': w.local ?? '', 'Staff-led': w.staff ?? '', Total: w.total })));
   add('By movement', d.movRows.map(m => ({ Movement: m.name, Reports: m.n, 'People reached': m.att, 'Last event': m.last })));
   add('Attendee details', d.demo.flatMap(g => g.items.filter(i => i.n).map(i => ({ Group: g.label, Category: i.label, 'People counted (estimate)': i.n, 'Percent of group': g.counted ? Math.round(i.n / g.counted * 1000) / 10 : '' }))));
   add('Event reports', d.L.map(r => ({ Movement: movementLabel(r.movement_id), 'Event type': r.event_type, Date: String(r.event_date).slice(0, 10), Attendance: r.attendance ?? '', Description: r.description || '', ...rdFlat(r) })));
